@@ -96,23 +96,23 @@ function OptionRowLHN({
             : [styles.chatLinkRowPressable, styles.flexGrow1, styles.optionItemAvatarNameWrapper, styles.optionRow, styles.justifyContentCenter],
     );
 
-    const alternateTextContainsCustomEmojiWithText = useMemo(
-        () => containsCustomEmojiUtils(optionItem?.alternateText) && !containsOnlyCustomEmoji(optionItem?.alternateText),
-        [optionItem?.alternateText],
-    );
+    const alternateText = optionItem?.alternateText;
+    const alternateTextContainsCustomEmojiWithText = useMemo(() => containsCustomEmojiUtils(alternateText) && !containsOnlyCustomEmoji(alternateText), [alternateText]);
 
+    const parentReportAction = optionItem?.parentReportAction;
     const delegateAccountID = useMemo(
-        () => getDelegateAccountIDFromReportAction(optionItem?.parentReportAction),
+        () => getDelegateAccountIDFromReportAction(parentReportAction),
         // eslint-disable-next-line react-hooks/exhaustive-deps -- getDelegateAccountIDFromReportAction is a stable import; only parentReportAction determines the result
-        [optionItem?.parentReportAction],
+        [parentReportAction],
     );
 
     // Match the header's delegate avatar logic: when a delegate exists on the
     // parent report action, the header (useReportActionAvatars) shows the
     // delegate's avatar as primary instead of the report owner's.
     const skipDelegate = report?.type === CONST.REPORT.TYPE.INVOICE || (optionItem?.isTaskReport && !report?.chatReportID);
+    const optionIcons = optionItem?.icons;
     const icons = useMemo(() => {
-        let result = optionItem?.icons ?? [];
+        let result = optionIcons ?? [];
         if (!skipDelegate && delegateAccountID && personalDetails && result.length > 0) {
             const delegateDetails = personalDetails[delegateAccountID];
             if (delegateDetails) {
@@ -131,14 +131,14 @@ function OptionRowLHN({
         }
 
         return result;
-    }, [optionItem?.icons, skipDelegate, delegateAccountID, personalDetails]);
+    }, [optionIcons, skipDelegate, delegateAccountID, personalDetails]);
 
     const delegateTooltipAccountID = useMemo(() => {
-        if (!skipDelegate && delegateAccountID && personalDetails?.[delegateAccountID] && optionItem?.icons?.length) {
-            return Number(optionItem.icons.at(0)?.id ?? CONST.DEFAULT_NUMBER_ID);
+        if (!skipDelegate && delegateAccountID && personalDetails?.[delegateAccountID] && optionIcons?.length) {
+            return Number(optionIcons.at(0)?.id ?? CONST.DEFAULT_NUMBER_ID);
         }
         return undefined;
-    }, [skipDelegate, delegateAccountID, personalDetails, optionItem?.icons]);
+    }, [skipDelegate, delegateAccountID, personalDetails, optionIcons]);
 
     const singleAvatarContainerStyle = [styles.actionAvatar, styles.mr3];
 
